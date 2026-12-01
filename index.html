@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matt B · Anatomy Playgrounds</title>
+<meta name="description" content="Interactive 3D anatomy teaching sandboxes by Matt B, neuroradiologist.">
+<style>
+  :root {
+    --bg: #0b0d10;
+    --panel: #13161b;
+    --line: #232832;
+    --text: #e6e8eb;
+    --muted: #8a93a1;
+    --accent: #7fd1c7;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.55 ui-sans-serif, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 72px 24px 56px; }
+
+  header { margin-bottom: 56px; }
+  .kicker {
+    font: 500 12px/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    letter-spacing: .14em; text-transform: uppercase; color: var(--accent);
+  }
+  h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.1; margin: 14px 0 16px; font-weight: 650; letter-spacing: -.02em; }
+  .lede { color: var(--muted); max-width: 620px; margin: 0; font-size: 17px; }
+
+  section { margin-top: 44px; }
+  h2 {
+    font: 500 12px/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    letter-spacing: .14em; text-transform: uppercase; color: var(--muted);
+    margin: 0 0 14px; padding-bottom: 10px; border-bottom: 1px solid var(--line);
+  }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+
+  a.card {
+    display: flex; flex-direction: column; gap: 6px;
+    padding: 18px 20px 16px; border: 1px solid var(--line); border-radius: 10px;
+    background: var(--panel); color: inherit; text-decoration: none;
+    transition: border-color .15s, transform .15s;
+  }
+  a.card:hover, a.card:focus-visible { border-color: var(--accent); transform: translateY(-2px); outline: none; }
+  .card h3 { margin: 0; font-size: 17px; font-weight: 600; }
+  .card p { margin: 0; color: var(--muted); font-size: 14.5px; }
+  .card .meta {
+    margin-top: auto; padding-top: 10px;
+    font: 12px/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: #5c6573;
+    display: flex; justify-content: space-between;
+  }
+  .card:hover .meta .go { color: var(--accent); }
+
+  footer {
+    margin-top: 72px; padding-top: 20px; border-top: 1px solid var(--line);
+    color: var(--muted); font-size: 14px; display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between;
+  }
+  footer a { color: var(--muted); }
+  footer a:hover { color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker">Neuroradiology · Teaching</div>
+    <h1>Anatomy Playgrounds</h1>
+    <p class="lede">Interactive 3D teaching models built from real scans and hand segmentations. Everything runs in the browser, on desktop and phones, with nothing to install.</p>
+  </header>
+
+  <main id="sections"></main>
+
+  <footer>
+    <span>Matt B</span>
+    <a href="https://github.com/breensmachines">github.com/breensmachines</a>
+  </footer>
+</div>
+
+<script>
+  // To add a project: add one line to the right group below.
+  // `repo` must match the GitHub repo name, with Pages enabled on that repo.
+  const groups = [
+    { name: "Skull base", items: [
+      { repo: "temporal-bone",    title: "Temporal Bone",           desc: "Squamous, petrous and tympanic parts of the temporal bone in 3D." },
+      { repo: "ethmoid-bone",     title: "Ethmoid",                 desc: "The adult ethmoid labyrinth and air cells, segmented from a sinus CT." },
+      { repo: "peds-skull-bones", title: "Pediatric Skull Base",    desc: "A 10-month-old skull base, bone by bone and by developmental part." },
+      { repo: "cranial-nerves",   title: "Cranial Nerves",          desc: "CN III–XII on a 3D CISS, with linked slices and a tour of each nerve group." },
+      { repo: "suprahyoid",       title: "Deep Face Muscles",       desc: "Suprahyoid and deep facial musculature on MRI." },
+    ]},
+    { name: "Head & neck", items: [
+      { repo: "larynx",           title: "Larynx",                  desc: "An endoscopic view of the mucosa with the laryngeal skeleton underneath." },
+    ]},
+    { name: "Brain & spine", items: [
+      { repo: "brain",            title: "Gyral Anatomy",           desc: "Gyral anatomy on the cortical (pial) surface, in interactive 3D." },
+      { repo: "brachial-plexus",  title: "Brachial Plexus",         desc: "Reading the plexus on sagittal MRI neurography." },
+      { repo: "McDonald",         title: "McDonald 2024 Stepper",   desc: "The 2024 McDonald criteria for MS, one question per screen." },
+    ]},
+    { name: "Body", items: [
+      { repo: "peritoneum",       title: "Peritoneal Ex-lap",       desc: "A virtual ex-lap: mesenteries outlined by ascites, plus embryology." },
+    ]},
+    { name: "Other", items: [
+      { repo: "giant-skull",      title: "Foam Board Skull",        desc: "A 13× hemisection skull built slice by slice in medical school, as a viewer." },
+    ]},
+  ];
+
+  const root = document.getElementById("sections");
+  for (const g of groups) {
+    const s = document.createElement("section");
+    s.innerHTML = `<h2>${g.name}</h2><div class="grid"></div>`;
+    const grid = s.querySelector(".grid");
+    for (const it of g.items) {
+      const a = document.createElement("a");
+      a.className = "card";
+      a.href = `./${it.repo}/`;
+      a.innerHTML = `<h3>${it.title}</h3><p>${it.desc}</p>
+        <div class="meta"><span>/${it.repo}</span><span class="go">open →</span></div>`;
+      grid.appendChild(a);
+    }
+    root.appendChild(s);
+  }
+</script>
+</body>
+</html>
