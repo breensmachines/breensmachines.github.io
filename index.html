@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matt B · Anatomy Playgrounds</title>
-<meta name="description" content="Interactive 3D anatomy teaching sandboxes and cinematic renderings by Matt B, neuroradiologist.">
+<meta name="description" content="Interactive 3D anatomy teaching sandboxes by Matt B, neuroradiologist.">
 <meta property="og:image" content="img/cr-oblique.webp">
 <style>
   :root {
@@ -78,27 +78,6 @@
   .card .meta { margin-top: auto; padding-top: 10px; display: flex; justify-content: space-between; color: #5d6168; font: 12px/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
   a.card:hover .meta .go { color: var(--accent); }
 
-  /* ---------- gallery ---------- */
-  .gallery { columns: 4 240px; column-gap: 14px; }
-  .gallery figure {
-    margin: 0 0 14px; break-inside: avoid; position: relative; border-radius: 10px; overflow: hidden;
-    background: #000; cursor: zoom-in;
-  }
-  .gallery img { width: 100%; height: auto; transition: transform .6s ease, opacity .3s; }
-  .gallery figure:hover img { transform: scale(1.03); }
-  .gallery figcaption {
-    position: absolute; inset: auto 0 0 0; padding: 26px 12px 10px; font-size: 13px; color: #ddd;
-    background: linear-gradient(transparent, rgba(0,0,0,.85)); opacity: 0; transition: opacity .2s;
-  }
-  .gallery figure:hover figcaption, .gallery figure:focus-within figcaption { opacity: 1; }
-  @media (hover: none) { .gallery figcaption { opacity: 1; } }
-
-  dialog {
-    border: 0; padding: 0; background: transparent; max-width: 94vw; max-height: 94vh;
-  }
-  dialog::backdrop { background: rgba(0,0,0,.92); }
-  dialog img { max-width: 94vw; max-height: 88vh; object-fit: contain; margin: auto; }
-  dialog p { text-align: center; color: #bbb; margin: 10px 0 0; font-size: 14px; }
 
   /* ---------- footer ---------- */
   footer {
@@ -128,7 +107,6 @@
       <p class="lede">Interactive 3D teaching models built from real scans and hand segmentations. Everything runs in the browser, on desktop and phones, with nothing to install.</p>
       <nav>
         <a class="btn primary" href="#projects">Open a playground</a>
-        <a class="btn" href="#cinematic">Cinematic renderings</a>
       </nav>
     </div>
     <div class="hero-art">
@@ -141,10 +119,6 @@
     <div id="groups"></div>
   </section>
 
-  <section id="cinematic">
-    <div class="sec-head"><h2>Cinematic renderings</h2><span class="mono">Click to enlarge</span></div>
-    <div class="gallery" id="gallery"></div>
-  </section>
 
   <footer>
     <img class="me" src="img/me.webp" alt="Matt B" width="400" height="581">
@@ -153,15 +127,13 @@
   </footer>
 </div>
 
-<dialog id="lightbox"><img alt=""><p></p></dialog>
-
 <script>
   // ---- Projects: add one line to a group. `repo` must match the GitHub repo name (Pages enabled).
   //      `img` is a file in img/ (leave it out for a plain tile).
   const groups = [
     { name: "Skull base", items: [
       { repo: "temporal-bone",    img: "card-temporal-bone",    title: "Temporal Bone",        desc: "Squamous, petrous and tympanic parts of the temporal bone in 3D." },
-      { repo: "ethmoid-bone",     img: "card-sinus",            title: "Ethmoid",              desc: "The adult ethmoid labyrinth and air cells, segmented from a sinus CT." },
+      { repo: "ethmoid-bone",     img: "card-ethmoid-bone",      title: "Ethmoid",              desc: "The adult ethmoid labyrinth and air cells, segmented from a sinus CT." },
       { repo: "peds-skull-bones", img: "card-peds-skull-bones", title: "Pediatric Skull Base", desc: "A 10-month-old skull base, bone by bone and by developmental part." },
       { repo: "cranial-nerves",   img: "card-cranial-nerves",   title: "Cranial Nerves",       desc: "CN III–XII on a 3D CISS, with linked slices and a tour of each nerve group." },
       { repo: "suprahyoid",       img: "card-suprahyoid",       title: "Deep Face Muscles",    desc: "Suprahyoid and deep facial musculature on MRI." },
@@ -175,30 +147,13 @@
       { repo: "McDonald",         img: "card-McDonald",         title: "McDonald 2024 Stepper", desc: "The 2024 McDonald criteria for MS, one question per screen." },
     ]},
     { name: "Body", items: [
-      { repo: "peritoneum",                                     title: "Peritoneal Ex-lap",    desc: "A virtual ex-lap: mesenteries outlined by ascites, plus embryology." },
+      { repo: "peritoneum",       img: "card-peritoneum",       title: "Peritoneal Ex-lap",    desc: "A virtual ex-lap: mesenteries outlined by ascites, plus embryology." },
     ]},
     { name: "Other", items: [
       { repo: "giant-skull",      img: "card-giant-skull",      title: "Foam Board Skull",     desc: "A 13× hemisection skull built slice by slice in medical school, as a viewer." },
     ]},
   ];
 
-  // ---- Cinematic gallery: [file in img/, caption]
-  const gallery = [
-    ["cr-frontal",    "Skull, frontal"],
-    ["brain-right",   "Brain, right lateral"],
-    ["ci",            "Temporal bone with cochlear implant"],
-    ["sinuses",       "Paranasal sinuses, coronal cut"],
-    ["cr-lateral",    "Skull, lateral"],
-    ["brain-dorsal",  "Brain, from above"],
-    ["tbone-seg",     "Temporal bone: squamous, petrous, tympanic"],
-    ["petrous-apex",  "Petrous apex"],
-    ["brain-frontal", "Brain, frontal"],
-    ["cr-bottomup",   "Skull and mandible from below"],
-    ["larynx",        "Larynx"],
-    ["brain-basal",   "Brain, basal surface"],
-    ["tbone",         "Temporal bone, sectioned"],
-    ["brain-oblique", "Brain, left oblique"],
-  ];
 
   const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
@@ -220,23 +175,6 @@
     groupsEl.append(h, grid);
   }
 
-  const gal = document.getElementById("gallery");
-  const box = document.getElementById("lightbox");
-  for (const [f, cap] of gallery) {
-    const fig = document.createElement("figure");
-    fig.tabIndex = 0;
-    fig.innerHTML = `<img src="img/${f}.webp" alt="Cinematic rendering: ${esc(cap)}" loading="lazy"><figcaption>${esc(cap)}</figcaption>`;
-    const open = () => {
-      box.querySelector("img").src = `img/${f}.webp`;
-      box.querySelector("img").alt = cap;
-      box.querySelector("p").textContent = cap;
-      box.showModal();
-    };
-    fig.addEventListener("click", open);
-    fig.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
-    gal.appendChild(fig);
-  }
-  box.addEventListener("click", () => box.close());
 </script>
 </body>
 </html>
