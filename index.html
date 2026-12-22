@@ -64,8 +64,15 @@
   .feature .cap p { margin: 0; color: var(--muted); font-size: 15px; }
   .feature .cap .go { display: inline-block; margin-top: 12px; color: var(--bone); font-size: 14px; }
   .feature:hover { border-color: var(--accent); }
+  .feature.game { background: #0a0c20; grid-template-columns: 1fr 1.5fr; margin-top: 24px; }
+  .feature.game .cap .mono { color: #6fd3ff; }
+  .feature.game:hover { border-color: #6fd3ff; }
+  .feature + .feature { margin-top: 16px; }
+  @media (min-width: 721px) {
+    .feature.game .art { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 22%); mask-image: linear-gradient(to right, transparent 0, #000 22%); }
+  }
   @media (max-width: 720px) {
-    .feature { grid-template-columns: 1fr; }
+    .feature, .feature.game { grid-template-columns: 1fr; }
     .feature .cap { order: 2; padding: 4px 20px 22px; }
   }
 
@@ -133,6 +140,15 @@
     </div>
   </header>
 
+  <a class="feature game" href="./braingame/">
+    <div class="cap">
+      <div class="mono">New · Play</div>
+      <h2>Brain Game</h2>
+      <p>Learn the lobes, gyri and sulci on a 3D brain. Name them, find them, or seed them and watch them flood, across five levels from Beginner to Expert, on a starter brain or the 7T ex vivo brain.</p>
+      <span class="go">Play →</span>
+    </div>
+    <img class="art" src="img/braingame-feature.webp" alt="Brain Game select screen: a turning 3D brain with eyes above a glowing platform, a difficulty meter and a Start button" width="1400" height="1029">
+  </a>
   <a class="feature" href="./brain/">
     <div class="cap">
       <div class="mono">Featured · Cinematic mode</div>
@@ -171,6 +187,7 @@
       { repo: "larynx",           img: "card-larynx",           title: "Larynx",               desc: "An endoscopic view of the mucosa with the laryngeal skeleton underneath." },
     ]},
     { name: "Brain & spine", items: [
+      { repo: "braingame",        img: "card-braingame",        title: "Brain Game",           desc: "Name, find or seed the lobes, gyri and sulci on a 3D brain, five levels from Beginner to Expert." },
       { repo: "brain",            img: "card-brain",            title: "Gyral Anatomy",        desc: "Gyral anatomy on the cortical (pial) surface, in interactive 3D." },
       { repo: "brain-7T",         img: "card-brain-7T",         title: "7T Ex Vivo Brain",     desc: "Every plane of a whole brain imaged at 7 Tesla for 100 hours, down to 0.1 mm, straightened to AC–PC." },
       { repo: "visiblehuman",     img: "card-visiblehuman-head", href: "./visiblehuman/?data=head%2F", title: "Visible Human Head", desc: "The NLM additional head cryosections, with an intact brain, in every plane." },
