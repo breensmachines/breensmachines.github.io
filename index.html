@@ -68,6 +68,11 @@
   .feature.game .cap .mono { color: #6fd3ff; }
   .feature.game:hover { border-color: #6fd3ff; }
   .feature + .feature { margin-top: 16px; }
+  .feature .stage { position: relative; transition: transform .8s ease; }
+  .feature .stage img { display: block; width: 100%; height: auto; transition: none; }
+  .feature:hover .stage { transform: scale(1.02); }
+  .feature:hover .stage img { transform: none; }
+  .feature .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
   @media (min-width: 721px) {
     .feature.game .art { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 22%); mask-image: linear-gradient(to right, transparent 0, #000 22%); }
   }
@@ -162,7 +167,10 @@
       <p>The gyri of the pial surface, rendered live in your browser.</p>
       <span class="go">Open the playground →</span>
     </div>
-    <img class="art" src="img/brain-cinematic.webp" alt="Cinematic rendering of the brain's lateral surface from the Gyral Anatomy playground" width="1600" height="746">
+    <div class="stage art" id="gazeStage">
+      <img src="img/brain-gaze.webp" alt="Cinematic rendering of the brain from below and in front, lit from the side, with its two globes watching you" width="940" height="670">
+      <canvas aria-hidden="true"></canvas>
+    </div>
   </a>
 
   <section id="projects">
@@ -243,6 +251,70 @@
     groupsEl.append(h, grid);
   }
 
+
+  // ---- Watching globes: blend pre-rendered eye frames (from the playground's Cinematic mode) toward the pointer
+  (() => {
+    const M = {"w": 940, "h": 670, "P": 204, "nu": 7, "nv": 5, "eyes": [[753, 406], [471, 347]], "r": 83.5};
+    const stage = document.getElementById("gazeStage");
+    if (!stage) return;
+    const img = stage.querySelector("img"), cv = stage.querySelector("canvas"), ctx = cv.getContext("2d");
+    const atlas = new Image(); atlas.src = "img/brain-gaze-eyes.webp";
+    const P = M.P, work = [0, 1].map(() => { const c = document.createElement("canvas"); c.width = c.height = P; return c; });
+    const tmp = document.createElement("canvas"); tmp.width = tmp.height = P;
+    let tu = 0, tv = 0, cu = 0, cv_ = 0, raf = 0, ready = false, dpr = 1;
+
+    function size() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const r = img.getBoundingClientRect();
+      cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+      draw();
+    }
+    function cell(e, i, j, g, a) {           // draw atlas cell (eye e, column i, row j) into g with alpha a
+      g.globalAlpha = a;
+      g.drawImage(atlas, (e * M.nu + i) * P, j * P, P, P, 0, 0, P, P);
+    }
+    function draw() {
+      if (!ready) return;
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      const s = cv.width / M.w;
+      // continuous grid position: u in [-1,1] -> column 0..nu-1, v in [-1,1] (up) -> row 0..nv-1 (row 0 = up)
+      const fx = (cu + 1) / 2 * (M.nu - 1), fy = (1 - cv_) / 2 * (M.nv - 1);
+      const i0 = Math.min(M.nu - 2, Math.floor(fx)), j0 = Math.min(M.nv - 2, Math.floor(fy));
+      const sharp = w => Math.max(0, Math.min(1, (w - 0.5) * 2.6 + 0.5));   // mostly one frame, quick crossfade near the midpoint
+      const wx = sharp(fx - i0), wy = sharp(fy - j0);
+      for (let e = 0; e < 2; e++) {
+        const g = work[e].getContext("2d"), t = tmp.getContext("2d");
+        g.globalCompositeOperation = "source-over"; cell(e, i0, j0, g, 1); cell(e, i0 + 1, j0, g, wx);
+        t.globalCompositeOperation = "source-over"; cell(e, i0, j0 + 1, t, 1); cell(e, i0 + 1, j0 + 1, t, wx);
+        g.globalAlpha = wy; g.drawImage(tmp, 0, 0);
+        // feathered disc so the patch melts into the base image
+        g.globalAlpha = 1; g.globalCompositeOperation = "destination-in";
+        const rr = M.r, grd = g.createRadialGradient(P / 2, P / 2, rr * 0.86, P / 2, P / 2, rr * 1.06);
+        grd.addColorStop(0, "#000"); grd.addColorStop(1, "rgba(0,0,0,0)");
+        g.fillStyle = grd; g.fillRect(0, 0, P, P);
+        const [ex, ey] = M.eyes[e];
+        ctx.drawImage(work[e], (ex - P / 2) * s, (ey - P / 2) * s, P * s, P * s);
+      }
+    }
+    function tick() {
+      cu += (tu - cu) * 0.18; cv_ += (tv - cv_) * 0.18;
+      draw();
+      raf = (Math.abs(tu - cu) + Math.abs(tv - cv_) > 0.002) ? requestAnimationFrame(tick) : 0;
+    }
+    function aim(x, y) {                     // pointer in viewport px -> look direction
+      const r = img.getBoundingClientRect(), s = r.width / M.w;
+      const mx = r.left + (M.eyes[0][0] + M.eyes[1][0]) / 2 * s, my = r.top + (M.eyes[0][1] + M.eyes[1][1]) / 2 * s;
+      const dx = x - mx, dy = y - my, reach = Math.max(260, r.width * 0.55);
+      tu = Math.max(-1, Math.min(1, dx / reach));
+      tv = Math.max(-1, Math.min(1, -dy / reach));
+      if (!raf) raf = requestAnimationFrame(tick);
+    }
+    addEventListener("pointermove", e => aim(e.clientX, e.clientY), { passive: true });
+    document.addEventListener("pointerleave", () => { tu = 0; tv = 0; if (!raf) raf = requestAnimationFrame(tick); });
+    addEventListener("resize", size);
+    atlas.decode().then(() => { ready = true; size(); }).catch(() => {});
+    if (img.complete) size(); else img.addEventListener("load", size);
+  })();
 </script>
 </body>
 </html>
