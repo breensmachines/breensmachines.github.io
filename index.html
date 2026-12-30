@@ -266,7 +266,6 @@
     const img = stage.querySelector("img"), cv = stage.querySelector("canvas"), ctx = cv.getContext("2d");
     const atlas = new Image(); atlas.src = "img/brain-gaze-eyes.webp";
     const P = M.P, work = [0, 1].map(() => { const c = document.createElement("canvas"); c.width = c.height = P; return c; });
-    const tmp = document.createElement("canvas"); tmp.width = tmp.height = P;
     let tu = 0, tv = 0, cu = 0, cv_ = 0, raf = 0, ready = false, dpr = 1;
 
     function size() {
@@ -275,24 +274,17 @@
       cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
       draw();
     }
-    function cell(e, i, j, g, a) {           // draw atlas cell (eye e, column i, row j) into g with alpha a
-      g.globalAlpha = a;
-      g.drawImage(atlas, (e * M.nu + i) * P, j * P, P, P, 0, 0, P, P);
-    }
     function draw() {
       if (!ready) return;
       ctx.clearRect(0, 0, cv.width, cv.height);
       const s = cv.width / M.w;
-      // continuous grid position: u in [-1,1] -> column 0..nu-1, v in [-1,1] (up) -> row 0..nv-1 (row 0 = up)
-      const fx = (cu + 1) / 2 * (M.nu - 1), fy = (1 - cv_) / 2 * (M.nv - 1);
-      const i0 = Math.min(M.nu - 2, Math.floor(fx)), j0 = Math.min(M.nv - 2, Math.floor(fy));
-      const sharp = w => Math.max(0, Math.min(1, (w - 0.5) * 2.6 + 0.5));   // mostly one frame, quick crossfade near the midpoint
-      const wx = sharp(fx - i0), wy = sharp(fy - j0);
+      // u in [-1,1] -> column 0..nu-1, v in [-1,1] (up) -> row 0..nv-1 (row 0 = up)
+      // nearest rendered frame only: blending two frames would stack two half-transparent irises
+      const i = Math.round((cu + 1) / 2 * (M.nu - 1)), j = Math.round((1 - cv_) / 2 * (M.nv - 1));
       for (let e = 0; e < 2; e++) {
-        const g = work[e].getContext("2d"), t = tmp.getContext("2d");
-        g.globalCompositeOperation = "source-over"; cell(e, i0, j0, g, 1); cell(e, i0 + 1, j0, g, wx);
-        t.globalCompositeOperation = "source-over"; cell(e, i0, j0 + 1, t, 1); cell(e, i0 + 1, j0 + 1, t, wx);
-        g.globalAlpha = wy; g.drawImage(tmp, 0, 0);
+        const g = work[e].getContext("2d");
+        g.globalCompositeOperation = "source-over"; g.globalAlpha = 1;
+        g.drawImage(atlas, (e * M.nu + i) * P, j * P, P, P, 0, 0, P, P);
         // feathered disc so the patch melts into the base image
         g.globalAlpha = 1; g.globalCompositeOperation = "destination-in";
         const rr = M.r, grd = g.createRadialGradient(P / 2, P / 2, rr * 0.86, P / 2, P / 2, rr * 1.06);
