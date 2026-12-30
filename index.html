@@ -130,7 +130,10 @@
   }
   footer .me { width: auto; height: 124px; }
   footer strong { color: var(--text); display: block; font-size: 16px; }
-  footer a { color: var(--muted); margin-left: auto; }
+  footer .links { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+  footer a { color: var(--muted); }
+  footer .hits { display: block; opacity: .8; }
+  @media (max-width: 640px) { footer .links { margin-left: 0; align-items: flex-start; } }
   footer a:hover { color: var(--accent); }
 
   @media (max-width: 820px) {
@@ -198,7 +201,11 @@
   <footer>
     <img class="me" src="img/me.webp" alt="Matt B" width="300" height="436">
     <div><strong>Matt B</strong>Neuroradiologist</div>
-    <a href="https://github.com/breensmachines">github.com/breensmachines</a>
+    <div class="links">
+      <a href="https://github.com/breensmachines">github.com/breensmachines</a>
+      <a href="https://mattvoxel.github.io/">MattVoxel · Radiology Tools →</a>
+      <img class="hits" src="https://hits.sh/breensmachines.github.io.svg?style=flat-square&amp;label=visits&amp;color=3a2a20&amp;labelColor=17181b" alt="Visit counter" height="20" loading="lazy" referrerpolicy="no-referrer">
+    </div>
   </footer>
 </div>
 
@@ -225,7 +232,6 @@
     ]},
     { name: "Body", items: [
       { repo: "visiblehuman",     img: "card-visiblehuman",     title: "Visible Human",        desc: "The NLM Visible Human female cryosections as a whole-body MPR viewer, in every plane." },
-      { repo: "visiblehuman",     img: "card-visiblehuman-head", href: "./visiblehuman/?data=head%2F", title: "Visible Human Head", desc: "The NLM additional head cryosections, with an intact brain, in every plane." },
       { repo: "peritoneum",       img: "card-peritoneum",       title: "Peritoneal Ex-lap",    desc: "A virtual ex-lap: mesenteries outlined by ascites, plus embryology." },
     ]},
     { name: "Tools", items: [
